@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Lead {
+  id            String   @id @default(cuid())
+  name          String
+  phone         String
+  email         String?
+  department    String?   // Knee Pain / Back Pain / Sciatica / etc.
+  
+  // Source tracking fields
+  source        String    // Legacy source field
+  formType      String?   // consultation / chatbot / etc.
+  pageSlug      String?   // 'common' | 'backpain' | 'kneepain' | 'shoulder'
+  
+  // NEW: Enhanced URL tracking
+  pageUrl       String?   // Full URL where form was submitted
+  pageTitle     String?   // Page title at submission time
+  referrer      String?   // Referrer URL (where user came from)
+  userAgent     String?   // Browser/device info
+  
+  status        String    @default("new")   // new/contacted/scheduled/converted/lost
+  telecrmSynced Boolean   @default(true)
+  telecrmId     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([pageUrl])
+  @@index([createdAt])
+}
